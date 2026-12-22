@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerFitHQ · Cordless Robotic Pool Cleaner Geometry &amp; Depth Compatibility Matcher</title>
+<style>
+  :root {
+    --bg: #07131F;
+    --panel: #0D1F33;
+    --card: #122942;
+    --border: #1F3F63;
+    --text: #F8FAFC;
+    --sub: #94A3B8;
+    --green: #10B981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --amber: #F59E0B;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --red: #EF4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 22px 16px 56px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #0F2942 0%, #091827 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7DD3FC;
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: var(--sub); max-width: 780px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    height: fit-content;
+  }
+  .panel h2 { font-size: 15.5px; margin-bottom: 14px; color: #E2E8F0; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #CBD5E1;
+    margin-bottom: 6px;
+  }
+  select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .verdict-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .verdict-card.fit { border-color: rgba(16, 185, 129, 0.6); }
+  .verdict-card.check { border-color: rgba(245, 158, 11, 0.65); }
+  .verdict-card.notrec { border-color: rgba(239, 68, 68, 0.6); }
+  .v-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .v-title { font-size: 19px; font-weight: 800; }
+  .v-sub { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  .tag {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .tag.fit { background: var(--green-bg); color: #34D399; }
+  .tag.check { background: var(--amber-bg); color: #FCD34D; }
+  .tag.notrec { background: var(--red-bg); color: #FCA5A5; }
+  .specs-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: #091726;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin: 12px 0;
+  }
+  @media (max-width: 580px) { .specs-bar { grid-template-columns: repeat(2, 1fr); } }
+  .s-lbl { font-size: 11px; color: var(--sub); }
+  .s-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .notes { display: grid; gap: 8px; margin: 14px 0; font-size: 13.5px; }
+  .n-ok {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #A7F3D0;
+    padding: 9px 12px;
+    border-radius: 10px;
+  }
+  .n-warn {
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px solid rgba(245, 158, 11, 0.36);
+    color: #FEF08A;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  .n-bad {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #FECACA;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  .evidence {
+    background: #091726;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--sub);
+  }
+  .evidence strong { color: #E2E8F0; }
+  .cta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .cta-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  a.btn-primary {
+    display: inline-block;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--green);
+    color: #042F1A;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  a.btn-secondary {
+    display: inline-block;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #F59E0B;
+    background: rgba(245, 158, 11, 0.15);
+    color: #FDE68A;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .code-btn {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #091726;
+    color: #E2E8F0;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .footer {
+    margin-top: 22px;
+    font-size: 12px;
+    color: #64748B;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 18px;
+    background: rgba(19, 27, 46, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .brand-mark {
+    font-weight: 800;
+    font-size: 15.5px;
+    color: #F8FAFC;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+  }
+  .brand-mark span { color: #60A5FA; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: #CBD5E1;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+  }
+  .nav-links a.active, .nav-links a:hover {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #93C5FD;
+  }
+  .about-card {
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 22px;
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .about-card h3 { color: var(--text); font-size: 15px; margin-bottom: 8px; }
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 10px;
+  }
+  @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-item {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+  }
+  .about-item strong { color: #E2E8F0; display: block; margin-bottom: 4px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <a class="brand-mark" href="./index.html">PowerFit<span>HQ</span> · Engineering Fit Lab</a>
+    <div class="nav-links">
+      <a href="./index.html" >⚡ Home Backup &amp; LiFePO4 Matcher</a>
+      <a href="./pool-fit.html" class="active">🌊 Cordless Pool Robot Matcher</a>
+      <a href="#about-editorial">Editorial &amp; Contact</a>
+    </div>
+  </nav>
+  <div class="hero">
+    <span class="pill" id="reviewer-pill">POWERFITHQ YARD &amp; POOL LAB · CORDLESS ROBOT GEOMETRY MATCHER</span>
+    <h1>Will This Cordless Robot Clean My Pool?</h1>
+    <p>Answer 6 quick questions about your pool size, tanning ledge depth, slope, surface, and debris to see where the WYBOT S2 fits cleanly—and what to check before ordering.</p>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Your Pool Profile</h2>
+
+      <div class="field">
+        <label for="pool-size">1. Pool Surface Area</label>
+        <select id="pool-size">
+          <option value="small">Up to 1,600 sq ft (≤ 150 m²)</option>
+          <option value="large" selected>1,600 – 3,200 sq ft (150 – 300 m²)</option>
+          <option value="oversize">Over 3,200 sq ft (&gt; 300 m² / 40,000+ gal)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pool-type">2. Pool Type &amp; Main Basin Depth</label>
+        <select id="pool-type">
+          <option value="inground" selected>In-Ground Pool (Basin ≥ 20 in / 50 cm deep)</option>
+          <option value="aboveground">Above-Ground Pool (Basin ≥ 20 in / 50 cm deep)</option>
+          <option value="wading">Ultra-Shallow Wading Pool (&lt; 20 in / 50 cm overall)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="ledge">3. Steps / Tanning Ledge (Baja Shelf)</label>
+        <select id="ledge">
+          <option value="none">No shallow tanning ledge (standard entry steps only)</option>
+          <option value="deep_ledge" selected>Ledge / steps with ≥ 10 in (30 cm) water depth</option>
+          <option value="shallow_ledge">Shallow tanning ledge under 10 in (&lt; 30 cm water)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="slope">4. Floor Slope &amp; Deep-End Profile</label>
+        <select id="slope">
+          <option value="flat" selected>Flat or gentle slope</option>
+          <option value="steep">Steep hopper / deep end (e.g. 3 ft down to 8–10 ft)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="surface">5. Wall &amp; Floor Surface Material</label>
+        <select id="surface">
+          <option value="vinyl" selected>Vinyl Liner or Fiberglass</option>
+          <option value="concrete">Gunite / Concrete / Pebble</option>
+          <option value="tile">Smooth Ceramic / Glass Mosaic Tile</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="debris">6. Primary Debris &amp; Waterline Need</label>
+        <select id="debris">
+          <option value="leaves">Leaves, bugs &amp; standard dirt + Waterline</option>
+          <option value="silt" selected>Fine silt, dead algae, pollen or sand + Waterline</option>
+          <option value="acorns">Heavy twigs / large flooded storm branches</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="result-box"></div>
+  </div>
+
+    <section class="about-card" id="about-editorial">
+    <h3>About PowerFitHQ &amp; Hands-On Review Bench Network</h3>
+    <p>PowerFitHQ builds pre-purchase electrical and geometry compatibility calculators for North American (120V/240V) and European (230V) homeowners, paired with vetted hands-on YouTube load-testing benches. Our goal is reducing preventable sizing returns—such as cold-morning PV over-voltage lockouts, inverter idle drain miscalculations, and shallow pool sun-shelf stranding.</p>
+    <div class="about-grid">
+      <div class="about-item">
+        <strong>100% Organic Traffic Policy</strong>
+        Strictly organic interactive sizing tools and hands-on YouTube bench reviews. Zero paid-search brand bidding (no PPC/SEM) and zero coupon-extension hijacking.
+      </div>
+      <div class="about-item">
+        <strong>FTC &amp; Affiliate Disclosure</strong>
+        PowerFitHQ is an independent engineering sizing resource. Outbound links to official brand stores may earn standard affiliate commissions at no additional cost to buyers.
+      </div>
+      <div class="about-item">
+        <strong>Brand &amp; Lab Partnerships</strong>
+        For US/EU warehouse review bench matching, spec updates, or official affiliate onboarding:<br>
+        <span style="color:#93C5FD;font-weight:700;">coldlian002@gmail.com</span> (Fei Li)
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <strong>Spec Sources &amp; Disclosure:</strong> Thresholds reference published WYBOT S2 (WY210C) specifications on wybotpool.com (up to 300 m² ideal area, up to 210-min max runtime on 7,800 mAh battery, 3-hr DC charge, 3,700 GPH brushless triple-motor suction, 180 μm basket + ultra-fine cotton foam dual filtration, and minimum operating water depth guidelines). Always confirm exact pool dimensions and water chemistry (5°C–35°C) against the official user manual. Outbound links open official brand product pages and may earn standard affiliate commissions at no extra cost to buyers. © 2026 PowerFitHQ · Contact: coldlian002@gmail.com
+  </div>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var officialUrl = params.get("store") || "https://www.wybotpool.com/products/wybot-s2-high-end-cordless-robotic-pool-cleaner";
+  var euStoreUrl = params.get("eu") || "https://www.eu.wybotpool.com/products/wybot-s2-high-end-cordless-robotic-pool-cleaner";
+  var promoCode = params.get("code") || "PRIMESALE50";
+  var reviewer = params.get("reviewer") || "";
+
+  if (reviewer) {
+    document.getElementById("reviewer-pill").textContent =
+      reviewer.toUpperCase() + " VIEWER TOOL · WYBOT S2 POOL COMPATIBILITY CHECK";
+  }
+
+  function evaluate() {
+    var size = document.getElementById("pool-size").value;
+    var type = document.getElementById("pool-type").value;
+    var ledge = document.getElementById("ledge").value;
+    var slope = document.getElementById("slope").value;
+    var surface = document.getElementById("surface").value;
+    var debris = document.getElementById("debris").value;
+
+    var oks = [];
+    var checks = [];
+    var blockers = [];
+
+    if (type === "wading") {
+      blockers.push("Main Basin Too Shallow: Official WYBOT operating depth requires at least 50 cm (19.7 in) in the main pool basin so the robot remains submerged and primes its triple-motor pump.");
+    } else {
+      oks.push("Pool Type & Waterline Coverage: Rated for both in-ground and above-ground pools with floor, wall, and waterline scrubbing.");
+    }
+
+    if (size === "small") {
+      oks.push("Single-Cycle Runtime Margin: Up to 1,600 sq ft sits comfortably inside the S2's 300 m² (3,229 sq ft) max rating and 7,800 mAh battery cycle.");
+    } else if (size === "large") {
+      checks.push("Large-Pool Cycle Tip (1,600–3,200 sq ft): Remember the 210-min figure is maximum floor runtime; full wall + waterline climbing draws higher power (~120–150 mins). Use the 4×/week scheduled timer or split Floor and Wall days for complete coverage.");
+    } else {
+      blockers.push("Exceeds 300 m² (3,229 sq ft) Single-Charge Spec: On 40,000+ gallon oversize pools, a single cordless charge will not cover the entire basin in one pass. Consider a corded commercial unit or expect multi-charge split cycles.");
+    }
+
+    if (ledge === "none") {
+      oks.push("No Tanning-Ledge Stranding Risk: Standard main basin geometry avoids shallow shelf turnaround loops.");
+    } else if (ledge === "deep_ledge") {
+      checks.push("Ledge Water Depth Check (≥ 10 in / 30 cm): S2 can clean deeper Baja steps, provided water above the step stays at least ~30 cm (10+ in) deep so the top intake does not suck air.");
+    } else {
+      checks.push("Shallow Sun-Ledge Alert (< 10 in / 30 cm): Do NOT expect any full-size cordless bot to scrub a 4–8 inch sun shelf—it will back off or loop at the drop-off. Quick fix: brush your shallow sun shelf into the main basin (takes 20 seconds) and let the S2 clean 100% of the main floor, walls, and waterline.");
+    }
+
+    if (slope === "steep") {
+      checks.push("Steep Hopper Deep-End App Setting: On pools dropping sharply from 3 ft to 8–10 ft, switch floor path from default S-Pattern to Star Pattern (and Wall to Z-Pattern) in the WYBOT App to prevent deep-end turnaround loops.");
+    }
+
+    if (surface === "tile") {
+      checks.push("Smooth Glass/Ceramic Tile Grip Note: S2 climbs tile walls, though slick algae biofilm on glass mosaic can reduce traction until initial water chemistry is balanced.");
+    } else {
+      oks.push("Surface Grip Verified: Dual scrubbing brushes grip " + (surface === "vinyl" ? "vinyl liner and fiberglass" : "gunite, concrete, and pebble") + " cleanly without liner scuffing.");
+    }
+
+    if (debris === "silt") {
+      checks.push("Fine Silt & Dead Algae Must-Do: Install BOTH the 180 μm basket AND the included ultra-fine Cotton Foam layer. Running the 180 μm mesh alone will let fine dead algae pass back into the water.");
+    } else if (debris === "acorns") {
+      checks.push("Heavy Storm Branches Note: Skim thick twigs first so they don't jam the 3.8L top-load intake impeller; leaves and acorns fit the 180 μm basket.");
+    } else {
+      oks.push("3.8L Top-Load Dual Filter: 3,700 GPH suction handles leaves, bugs, and waterline scum with quick hose-off cleanup.");
+    }
+
+    var level = blockers.length > 0 ? "notrec" : (checks.length > 0 ? "check" : "fit");
+    var badge = level === "fit"
+      ? "✓ STRONG FIT"
+      : (level === "check" ? "⚡ FITS — CHECK SETUP NOTES BELOW" : "✕ NOT RECOMMENDED FOR THIS POOL");
+    var headline = level === "fit"
+      ? "WYBOT S2 Fits Your Pool Cleanly"
+      : (level === "check" ? "WYBOT S2 Works Well — With " + checks.length + " Pre-Order Expectation Check" + (checks.length > 1 ? "s" : "") : "Hold Off — Your Pool Hits a Hard Physical Limit");
+
+    var html = '' +
+      '<div class="verdict-card ' + level + '">' +
+        '<div class="v-head">' +
+          '<div>' +
+            '<div class="v-title">' + headline + '</div>' +
+            '<div class="v-sub">Model: WYBOT S2 Cordless (WY210C) · Dry Weight: 19.8 lbs (9 kg) · 2-Year Official Warranty</div>' +
+          '</div>' +
+          '<span class="tag ' + level + '">' + badge + '</span>' +
+        '</div>' +
+        '<div class="specs-bar">' +
+          '<div><div class="s-lbl">Official Max Area</div><div class="s-val">Up to 300 m²</div></div>' +
+          '<div><div class="s-lbl">Battery / Charge</div><div class="s-val">210m max / 3h</div></div>' +
+          '<div><div class="s-lbl">Filtration</div><div class="s-val">180μm + Foam</div></div>' +
+          '<div><div class="s-lbl">Suction Power</div><div class="s-val">3,700 GPH</div></div>' +
+        '</div>' +
+        '<div class="notes">' +
+          blockers.map(function (b) { return '<div class="n-bad"><strong>Hard Spec Limit:</strong> ' + b + '</div>'; }).join("") +
+          checks.map(function (c) { return '<div class="n-warn"><strong>Setup &amp; Expectation Check:</strong> ' + c + '</div>'; }).join("") +
+          oks.map(function (o) { return '<div class="n-ok">✓ ' + o + '</div>'; }).join("") +
+        '</div>' +
+        '<div class="evidence">' +
+          '<strong>Official WYBOT Spec Basis:</strong> WYBOT S2 (WY210C) rated for above- &amp; in-ground pools up to 300 m² (~3,229 sq ft), 7 cleaning modes / 6 paths via WYBOT App, 3.8L top-load 180 μm basket + ultra-fine cotton foam, 7,800 mAh lithium battery (3-hr DC quick charge), and 30-day official store return policy.' +
+        '</div>' +
+        '<div class="cta-bar">' +
+          '<span style="font-size:12.5px;color:#94A3B8;">Official store specifications &amp; regional availability:</span>' +
+          '<div class="cta-links">' +
+            '<a class="btn-secondary" href="' + euStoreUrl + '" target="_blank" rel="noopener noreferrer">WYBOT EU Store ↗</a>' +
+            '<a class="btn-primary" href="' + officialUrl + '" target="_blank" rel="noopener noreferrer">WYBOT Global / US Store ↗</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("result-box").innerHTML = html;
+    var btn = document.getElementById("copy-code-btn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(promoCode).catch(function () {});
+        }
+        btn.textContent = "Copied Code: " + promoCode + " ✓";
+      });
+    }
+  }
+
+  ["pool-size", "pool-type", "ledge", "slope", "surface", "debris"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", evaluate);
+  });
+  evaluate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerFitHQ · Independent 5-Brand Home Backup Runtime &amp; Spec Matcher</title>
+<style>
+  :root {
+    --bg: #0B101B;
+    --panel: #131B2E;
+    --card: #182238;
+    --border: #273452;
+    --text: #F8FAFC;
+    --sub: #94A3B8;
+    --green: #10B981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --amber: #F59E0B;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --red: #EF4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --blue: #3B82F6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #16223B 0%, #0F172A 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 26px;
+    margin-bottom: 20px;
+  }
+  .badge-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.18);
+    color: #93C5FD;
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 23px; font-weight: 800; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: var(--sub); max-width: 820px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    height: fit-content;
+  }
+  .controls h2 { font-size: 15.5px; margin-bottom: 14px; }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #CBD5E1;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .field input[type="range"], .field input[type="number"] {
+    width: 100%;
+    accent-color: var(--blue);
+  }
+  .field input[type="number"] {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .checks { display: grid; gap: 8px; margin-top: 6px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .check-item input { margin-right: 8px; accent-color: var(--blue); }
+  .physics-box {
+    background: #0F172A;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--sub);
+  }
+  .physics-box strong { color: var(--text); }
+  .results { display: grid; gap: 14px; align-content: start; }
+  .unit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .unit-card.pass { border-color: rgba(16, 185, 129, 0.55); }
+  .unit-card.fixable { border-color: rgba(245, 158, 11, 0.6); }
+  .unit-card.fail { border-color: rgba(239, 68, 68, 0.45); opacity: 0.94; }
+  .unit-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .unit-name { font-size: 18px; font-weight: 800; }
+  .unit-meta { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  .status-tag {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .status-tag.pass { background: var(--green-bg); color: #34D399; }
+  .status-tag.fixable { background: var(--amber-bg); color: #FCD34D; }
+  .status-tag.fail { background: var(--red-bg); color: #F87171; }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: #111827;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+  }
+  @media (max-width: 600px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .m-lbl { font-size: 11px; color: var(--sub); }
+  .m-val { font-size: 14.5px; font-weight: 700; margin-top: 2px; }
+  .reasons { font-size: 13px; margin: 10px 0; display: grid; gap: 6px; }
+  .r-ok { color: #6EE7B7; }
+  .r-fix {
+    color: #FEF08A;
+    background: rgba(245, 158, 11, 0.13);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 9px 12px;
+    border-radius: 9px;
+  }
+  .r-bad { color: #FCA5A5; }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .cta-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  a.btn-buy {
+    display: inline-block;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--green);
+    color: #052E16;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .disclaimer {
+    margin-top: 26px;
+    font-size: 12px;
+    color: #64748B;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 18px;
+    background: rgba(19, 27, 46, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .brand-mark {
+    font-weight: 800;
+    font-size: 15.5px;
+    color: #F8FAFC;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+  }
+  .brand-mark span { color: #60A5FA; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: #CBD5E1;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+  }
+  .nav-links a.active, .nav-links a:hover {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #93C5FD;
+  }
+  .about-card {
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 22px;
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .about-card h3 { color: var(--text); font-size: 15px; margin-bottom: 8px; }
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 10px;
+  }
+  @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-item {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+  }
+  .about-item strong { color: #E2E8F0; display: block; margin-bottom: 4px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <a class="brand-mark" href="./index.html">PowerFit<span>HQ</span> · Engineering Fit Lab</a>
+    <div class="nav-links">
+      <a href="./index.html" class="active">⚡ Home Backup &amp; LiFePO4 Matcher</a>
+      <a href="./pool-fit.html" >🌊 Cordless Pool Robot Matcher</a>
+      <a href="#about-editorial">Editorial &amp; Contact</a>
+    </div>
+  </nav>
+  <div class="hero">
+    <span class="badge-pill">POWERFITHQ · INDEPENDENT 5-BRAND HOME BACKUP SPEC MATCHER</span>
+    <h1>Compare 5 LiFePO4 Home Backup Stations Against Your Real Outage Setup</h1>
+    <p>Enter your outage appliances, solar string Voc, winter morning low temperature, and stair-lift limit to verify realistic inverter-idle runtime, cold-morning MPPT voltage safety, and 120V/240V compatibility across 5 leading LiFePO4 stations.</p>
+  </div>
+
+  <div class="grid">
+    <div class="controls">
+      <h2>Your Setup Inputs</h2>
+
+      <div class="field">
+        <label><span>1. Appliances to Power</span><span id="load-summary"></span></label>
+        <div class="checks">
+          <label class="check-item"><input type="checkbox" checked onchange="recalc()" id="app-fridge">Full-Size Fridge (~75W avg / 900W surge)</label>
+          <label class="check-item"><input type="checkbox" checked onchange="recalc()" id="app-furnace">Gas Furnace Blower + Wi-Fi (~260W avg)</label>
+          <label class="check-item"><input type="checkbox" onchange="recalc()" id="app-microwave">Microwave / Coffee (~1,500W, short use)</label>
+          <label class="check-item"><input type="checkbox" onchange="recalc()" id="app-well">240V Split-Phase Well Pump / Dryer</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inp-voc"><span>2. Solar String Nameplate Voc (0 if none)</span></label>
+        <input type="number" min="0" max="260" step="1" value="100" id="inp-voc" oninput="recalc()">
+      </div>
+
+      <div class="field">
+        <label><span>3. Coldest Morning Temp</span><span id="lbl-temp">14°F (-10°C)</span></label>
+        <input type="range" min="-22" max="50" step="4" value="14" id="inp-temp" oninput="recalc()">
+      </div>
+
+      <div class="field">
+        <label><span>4. Max Solo Lift Limit (Stairs)</span><span id="lbl-weight">85 lbs</span></label>
+        <input type="range" min="45" max="120" step="5" value="85" id="inp-weight" oninput="recalc()">
+      </div>
+
+      <div class="physics-box" id="physics-readout"></div>
+    </div>
+
+    <div class="results" id="results-list"></div>
+  </div>
+
+    <section class="about-card" id="about-editorial">
+    <h3>About PowerFitHQ &amp; Hands-On Review Bench Network</h3>
+    <p>PowerFitHQ builds pre-purchase electrical and geometry compatibility calculators for North American (120V/240V) and European (230V) homeowners, paired with vetted hands-on YouTube load-testing benches. Our goal is reducing preventable sizing returns—such as cold-morning PV over-voltage lockouts, inverter idle drain miscalculations, and shallow pool sun-shelf stranding.</p>
+    <div class="about-grid">
+      <div class="about-item">
+        <strong>100% Organic Traffic Policy</strong>
+        Strictly organic interactive sizing tools and hands-on YouTube bench reviews. Zero paid-search brand bidding (no PPC/SEM) and zero coupon-extension hijacking.
+      </div>
+      <div class="about-item">
+        <strong>FTC &amp; Affiliate Disclosure</strong>
+        PowerFitHQ is an independent engineering sizing resource. Outbound links to official brand stores may earn standard affiliate commissions at no additional cost to buyers.
+      </div>
+      <div class="about-item">
+        <strong>Brand &amp; Lab Partnerships</strong>
+        For US/EU warehouse review bench matching, spec updates, or official affiliate onboarding:<br>
+        <span style="color:#93C5FD;font-weight:700;">coldlian002@gmail.com</span> (Fei Li)
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    <strong>Spec &amp; FTC Affiliate Disclosure:</strong> Estimates factor in typical 36W–46W AC inverter idle consumption and conservative cold-temperature PV open-circuit voltage drift (-0.32%/°C below 25°C). Do NOT modify high-voltage solar wiring without consulting the manufacturer's official manual and your exact PV module datasheet. Outbound links open official brand product pages and may earn standard affiliate commissions at no extra cost to buyers. © 2026 PowerFitHQ · Contact: coldlian002@gmail.com
+  </div>
+</div>
+
+<script>
+const MODELS = [
+  {
+    id: "fossibot",
+    name: "FOSSiBOT F3600 Pro (3,840Wh Wheeled)",
+    brand: "FOSSiBOT",
+    usableWh: 3380,
+    idleW: 45,
+    maxAcW: 3600,
+    maxVoc: 160,
+    weightLbs: 92.6,
+    wheeled: true,
+    supports240Pair: false,
+    noteExtra: "400W–2,200W front rotary input dial for quiet indoor charging (no Wi-Fi app required).",
+    officialUrl: "https://us.fossibot.com/products/fossibot-f3600-pro"
+  },
+  {
+    id: "pecron",
+    name: "PECRON E3600LFP (3,072Wh Expandable)",
+    brand: "PECRON",
+    usableWh: 2770,
+    idleW: 46,
+    maxAcW: 3600,
+    maxVoc: 150,
+    weightLbs: 79.0,
+    wheeled: false,
+    supports240Pair: true,
+    pairNote: "Requires 2× E3600LFP + official PECRON 240V box (up to 7,200W 240V).",
+    noteExtra: "Dual XT60 MPPT ports (32V–150V / 1,200W max per port).",
+    officialUrl: "https://www.pecron.com/products/pecron-e3600lfp-portable-power-station-3600w-3072wh"
+  },
+  {
+    id: "aferiy",
+    name: "AFERIY P310 (3,840Wh Wheeled)",
+    brand: "AFERIY",
+    usableWh: 3350,
+    idleW: 44,
+    maxAcW: 3600,
+    maxVoc: 160,
+    weightLbs: 90.4,
+    wheeled: true,
+    supports240Pair: false,
+    noteExtra: "5-level input knob (300W–1,500W) + mobile app + wheels & pull handle.",
+    officialUrl: "https://www.aferiy.com/products/aferiy-p310-portable-power-station-3300w-3840wh"
+  },
+  {
+    id: "oukitel",
+    name: "OUKITEL BP2000 Pro (2,048Wh / 3,300W)",
+    brand: "OUKITEL",
+    usableWh: 1800,
+    idleW: 36,
+    maxAcW: 3300,
+    maxVoc: 120,
+    weightLbs: 57.3,
+    wheeled: false,
+    supports240Pair: false,
+    noteExtra: "Lighter 26 kg (~57.3 lbs) base unit expandable up to 7× B2000 batteries; XT60 solar 12V–120V / 1,000W max.",
+    officialUrl: "https://us.oukitel.com/products/oukitel-bp2000e-pro-portable-power-station-3600w"
+  },
+  {
+    id: "bluetti",
+    name: "BLUETTI AC300 + B300K Modular",
+    brand: "BLUETTI",
+    usableWh: 2450,
+    idleW: 44,
+    maxAcW: 3000,
+    maxVoc: 150,
+    weightLbs: 65.0,
+    wheeled: false,
+    supports240Pair: true,
+    pairNote: "Requires Dual AC300 + official Fusion Box Pro for 240V split-phase.",
+    noteExtra: "Modular split architecture reduces single-piece carry weight.",
+    officialUrl: "https://www.bluettipower.com/products/ac300-b300k"
+  }
+];
+
+function recalc() {
+  const hasFridge = document.getElementById("app-fridge").checked;
+  const hasFurnace = document.getElementById("app-furnace").checked;
+  const hasMicro = document.getElementById("app-microwave").checked;
+  const hasWell = document.getElementById("app-well").checked;
+
+  const stcVoc = Math.max(0, parseFloat(document.getElementById("inp-voc").value) || 0);
+  const tempF = parseInt(document.getElementById("inp-temp").value, 10);
+  const maxWeight = parseInt(document.getElementById("inp-weight").value, 10);
+  const tempC = Math.round((tempF - 32) * 5 / 9);
+
+  document.getElementById("lbl-temp").textContent = tempF + "°F (" + tempC + "°C)";
+  document.getElementById("lbl-weight").textContent = maxWeight + " lbs (" + Math.round(maxWeight * 0.4536) + " kg)";
+
+  let avgRunW = 0;
+  let peakW = 0;
+  if (hasFridge) { avgRunW += 75; peakW += 900; }
+  if (hasFurnace) { avgRunW += 260; peakW += 650; }
+  if (hasMicro) { avgRunW += 40; peakW += 1500; }
+  if (hasWell) { avgRunW += 220; peakW += 2200; }
+
+  document.getElementById("load-summary").textContent = avgRunW > 0 ? ("~" + avgRunW + "W avg") : "Idle only";
+
+  const coldFactor = tempC < 25 ? (1 + 0.0032 * (25 - tempC)) : 1;
+  const coldVoc = +(stcVoc * coldFactor).toFixed(1);
+
+  document.getElementById("physics-readout").innerHTML =
+    "<strong>Spec &amp; Cold-Morning Check:</strong><br>" +
+    "• Nameplate Solar Voc: <strong>" + stcVoc.toFixed(1) + "V</strong><br>" +
+    "• Est. Cold-Morning Voc at " + tempF + "°F: <strong>" + coldVoc + "V</strong><br>" +
+    "• 240V Split-Phase Required: <strong>" + (hasWell ? "YES" : "No (120V)") + "</strong>";
+
+  const evaluated = MODELS.map(m => {
+    const oks = [];
+    const fixes = [];
+    const hardFails = [];
+
+    if (stcVoc > 0) {
+      if (coldVoc <= m.maxVoc) {
+        oks.push("Solar Ceiling OK: Est. " + coldVoc + "V winter Voc stays under " + m.maxVoc + "V official limit.");
+      } else if (stcVoc <= m.maxVoc) {
+        fixes.push("Winter Cold-Surge Warning: " + stcVoc + "V nameplate is under " + m.maxVoc + "V, but cold mornings (~" + coldVoc + "V) may exceed " + m.maxVoc + "V. Check official manual before connecting.");
+      } else {
+        hardFails.push("Over Official Solar Limit: " + stcVoc + "V exceeds " + m.maxVoc + "V max MPPT input. Consult official manual.");
+      }
+    }
+
+    if (hasWell) {
+      if (m.supports240Pair) {
+        fixes.push("240V Setup Note: Single unit is 120V-only. " + m.pairNote);
+      } else {
+        hardFails.push("120V-Only Output: Cannot power 240V split-phase well pumps.");
+      }
+    } else if (peakW <= m.maxAcW) {
+      oks.push("Inverter Headroom: " + m.maxAcW + "W rated output covers ~" + peakW + "W peak.");
+    } else {
+      hardFails.push("Peak Load Over Limit: ~" + peakW + "W exceeds " + m.maxAcW + "W inverter.");
+    }
+
+    if (m.weightLbs <= maxWeight) {
+      oks.push("Lift Limit Fit: " + m.weightLbs + " lbs sits within your " + maxWeight + "-lb stair limit.");
+    } else if (m.wheeled) {
+      fixes.push("Handling Note: " + m.weightLbs + " lbs (above " + maxWeight + "-lb stair lift), equipped with built-in wheels + pull handle for flat garage floors.");
+    } else {
+      fixes.push("Weight Note: " + m.weightLbs + " lbs (above " + maxWeight + "-lb solo lift) without built-in wheels.");
+    }
+
+    oks.push(m.noteExtra);
+
+    const estHours = +(m.usableWh / (avgRunW + m.idleW)).toFixed(1);
+    const state = hardFails.length > 0 ? "fail" : (fixes.length > 0 ? "fixable" : "pass");
+    return { ...m, oks, fixes, hardFails, state, estHours };
+  });
+
+  const rank = { pass: 2, fixable: 1, fail: 0 };
+  const sorted = evaluated.sort((a, b) => (rank[b.state] - rank[a.state]) || (b.estHours - a.estHours));
+  document.getElementById("results-list").innerHTML = sorted.map(u => {
+    const badgeText = u.state === "pass"
+      ? "✓ DIRECT FIT"
+      : (u.state === "fixable" ? "⚡ FITS — CHECK NOTES" : "✕ SPEC MISMATCH");
+    return `
+      <div class="unit-card ${u.state}">
+        <div class="unit-top">
+          <div>
+            <div class="unit-name">${u.name}</div>
+            <div class="unit-meta">Weight: ~${u.weightLbs} lbs · Official Max Solar: ${u.maxVoc}V · Idle Draw: ~${u.idleW}W</div>
+          </div>
+          <span class="status-tag ${u.state}">${badgeText}</span>
+        </div>
+        <div class="metrics">
+          <div><div class="m-lbl">Est. Outage Runtime</div><div class="m-val">${u.estHours} hrs</div></div>
+          <div><div class="m-lbl">Est. Usable Wh</div><div class="m-val">${u.usableWh} Wh</div></div>
+          <div><div class="m-lbl">Cold Voc vs Max</div><div class="m-val">${coldVoc}V / ${u.maxVoc}V</div></div>
+          <div><div class="m-lbl">Rated AC Output</div><div class="m-val">${u.maxAcW}W</div></div>
+        </div>
+        <div class="reasons">
+          ${u.hardFails.map(f => `<div class="r-bad">• ${f}</div>`).join("")}
+          ${u.fixes.map(f => `<div class="r-fix">⚡ ${f}</div>`).join("")}
+          ${u.oks.map(o => `<div class="r-ok">✓ ${o}</div>`).join("")}
+        </div>
+        <div class="cta-row">
+          <span style="font-size:12px;color:#94A3B8;">Official product specifications &amp; current pricing:</span>
+          <div class="cta-group">
+            <a class="btn-buy" href="${u.officialUrl}" target="_blank" rel="noopener noreferrer">View ${u.brand} Official Store ↗</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+recalc();
+</script>
+</body>
+</html>
