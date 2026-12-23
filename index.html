@@ -260,8 +260,8 @@
   </nav>
   <div class="hero">
     <span class="badge-pill">POWERFITHQ · INDEPENDENT 5-BRAND HOME BACKUP SPEC MATCHER</span>
-    <h1>Compare 5 LiFePO4 Home Backup Stations Against Your Real Outage Setup</h1>
-    <p>Enter your outage appliances, solar string Voc, winter morning low temperature, and stair-lift limit to verify realistic inverter-idle runtime, cold-morning MPPT voltage safety, and 120V/240V compatibility across 5 leading LiFePO4 stations.</p>
+    <h1>Compare 6 LiFePO4 Home Backup Stations Against Your Real Outage Setup</h1>
+    <p>Enter your outage appliances, solar string Voc, winter morning low temperature, and stair-lift limit to verify realistic inverter-idle runtime, cold-morning MPPT voltage safety, and 120V/240V compatibility across 6 leading 2kWh–3.8kWh LiFePO4 stations.</p>
   </div>
 
   <div class="grid">
@@ -280,7 +280,7 @@
 
       <div class="field">
         <label for="inp-voc"><span>2. Solar String Nameplate Voc (0 if none)</span></label>
-        <input type="number" min="0" max="260" step="1" value="100" id="inp-voc" oninput="recalc()">
+        <input type="number" min="0" max="260" step="1" value="48" id="inp-voc" oninput="recalc()">
       </div>
 
       <div class="field">
@@ -326,6 +326,20 @@
 
 <script>
 const MODELS = [
+  {
+    id: "fossibot-f3000",
+    name: "FOSSiBOT F3000 (2,048Wh / 3,000W Q1 Pick)",
+    brand: "FOSSiBOT",
+    usableWh: 1741,
+    idleW: 32,
+    maxAcW: 3000,
+    maxVoc: 60,
+    weightLbs: 42.3,
+    wheeled: false,
+    supports240Pair: false,
+    noteExtra: "19.2 kg (42.3 lbs) solo stair-carry build · 3,000W rated (6,000W surge) · 1,200W XT60 solar (12V–60V / 25A; stock PV cable rated 15A) · <10ms UPS (up to 2,000W) & smart app ECO control.",
+    officialUrl: "https://us.fossibot.com/?ref=ijtathjy"
+  },
   {
     id: "fossibot",
     name: "FOSSiBOT F3600 Pro (3,840Wh Wheeled)",
